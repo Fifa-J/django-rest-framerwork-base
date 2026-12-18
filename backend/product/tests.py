@@ -17,9 +17,19 @@ class ProductEndpointTests(TestCase):
         self.assertEqual(response.json()[0]['my_discount'], '5.00')
 
     def test_product_list_is_public(self):
+        product = Product.objects.create(
+            name='Test product',
+            content='Test content',
+            price='10.00',
+        )
+
         response = APIClient().get('/product/list/')
 
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()[0]['url'],
+            f'http://testserver/product/{product.pk}/',
+        )
 
     def test_product_creation_requires_authentication(self):
         response = APIClient().post(
